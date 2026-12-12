@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — pre-token launch console</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<!-- Radar console: static page, no network, no frameworks. Loads ../data.js (sets window.RADAR)
+     then app.js, which renders everything from that frozen snapshot. URL hash on load:
+     #detail=<slug> opens a protocol detail; #filter=category:<name> applies a category filter. -->
+<header class="hdr">
+  <div class="hdr-title">
+    <h1>Token Radar</h1>
+    <p class="sub" id="hdr-sub">loading snapshot…</p>
+  </div>
+  <div class="hdr-stats" id="hdr-stats"></div>
+</header>
+
+<section class="fx-strip" id="fx-strip">
+  <b>implied = TVL × comp × growth × maturity × breadth × crowding</b>
+  <span>comp: category mcap/TVL median of live tokens, shrunk n/(n+8) to the global median ·
+  growth: tanh of 7d change · maturity: age ramp · breadth: chain count · crowding: rivals above.
+  Full methodology and comp table below the board.</span>
+</section>
+
+<section class="controls" id="controls">
+  <input type="search" id="ctl-search" placeholder="search name, slug, category, chain…" autocomplete="off" spellcheck="false">
+  <select id="ctl-category" aria-label="category filter"><option value="">all categories</option></select>
+  <select id="ctl-chain" aria-label="chain filter"><option value="">all chains</option></select>
+  <label class="chk"><input type="checkbox" id="ctl-watchlist"> watchlist only</label>
+  <select id="ctl-mintvl" aria-label="minimum TVL">
+    <option value="0">any TVL</option><option value="5000000">TVL ≥ $5M</option>
+    <option value="20000000">TVL ≥ $20M</option><option value="50000000">TVL ≥ $50M</option>
+    <option value="100000000">TVL ≥ $100M</option><option value="1000000000">TVL ≥ $1B</option>
+  </select>
+  <select id="ctl-sort" aria-label="sort">
+    <option value="rank">sort: rank</option><option value="implied">sort: implied value</option>
+    <option value="tvl">sort: TVL</option><option value="growth">sort: 7d change</option>
+    <option value="ev">sort: EV per hour</option><option value="confidence">sort: confidence</option>
+  </select>
+  <span class="rowcount" id="rowcount"></span>
+</section>
+
+<section class="board-wrap">
+  <table class="board" id="board">
+    <thead><tr>
+      <th class="c-rank">#</th><th class="c-name">protocol</th><th class="c-num">implied</th>
+      <th class="c-num">TVL</th><th class="c-num">7d</th><th class="c-num">age</th>
+      <th class="c-num">chains</th><th class="c-num">conf</th><th class="c-num">EV/hr</th>
+    </tr></thead>
+    <tbody id="board-body"></tbody>
+  </table>
+</section>
+
+<nav class="method" id="method">
+  <h2>Methodology — the implied value model</h2>
+  <div class="method-grid">
+    <div class="method-formula" id="method-formula"></div>
+    <div class="method-notes" id="method-notes"></div>
+  </div>
+  <details class="comp-details">
+    <summary>Category comp table — what the market pays per TVL dollar (live comparables)</summary>
+    <table class="comp-table" id="comp-table"><thead><tr><th>Category</th><th>Multiple</th><th>Raw median</th><th>Live n</th></tr></thead><tbody></tbody></table>
+  </details>
+</nav>
+
+<section class="charts">
+  <figure class="chart-block"><h3>Top 15 by implied value</h3><div id="chart-top" class="chart"></div></figure>
+  <figure class="chart-block"><h3>Category share of implied value</h3><div id="chart-cat" class="chart"></div></figure>
+</section>
+
+<section class="sandbox" id="sandbox">
+  <h3>Model sandbox — recompute live</h3>
+  <div class="sliders">
+    <label>comp weight <input type="range" id="sb-comp" min="0.2" max="2" step="0.05" value="1"><output id="sb-comp-out">1.00</output></label>
+    <label>growth weight <input type="range" id="sb-growth" min="0" max="1.2" step="0.05" value="0.35"><output id="sb-growth-out">0.35</output></label>
+    <label>maturity weight <input type="range" id="sb-maturity" min="0" max="2" step="0.05" value="1"><output id="sb-maturity-out">1.00</output></label>
+    <button type="button" id="sb-reset">reset</button>
+  </div>
+  <p class="sb-note" id="sb-note"></p>
+</section>
+
+<section class="live-sec">
+  <h2>Already trading — the comp set</h2>
+  <p class="live-note">Excluded from the ranking by construction: these tokens exist, so the board's
+  implied values borrow their multiples instead of competing with them. Top 30 by market cap.</p>
+  <table class="live" id="live-table">
+    <thead><tr><th>protocol</th><th class="c-num">mcap</th><th class="c-num">TVL</th><th class="c-num">multiple</th><th class="c-num">7d</th></tr></thead>
+    <tbody id="live-body"></tbody>
+  </table>
+</section>
+
+<footer class="ftr" id="footer">
+  <h3>Caveats</h3>
+  <p>Implied value is a model claim, not a prediction. The snapshot is frozen: figures are the
+  fetch-time state of one public API, nothing more. Farming is risk — points programs change
+  terms, snapshots can miss wallets, and funds locked in a position can lose value. Never farm
+  with money you cannot afford to have locked.</p>
+</footer>
+
+<aside class="detail" id="detail" hidden>
+  <button type="button" class="detail-close" id="detail-close" aria-label="close detail">×</button>
+  <div class="detail-body" id="detail-body"></div>
+</aside>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
